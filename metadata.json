@@ -1,0 +1,6 @@
+{
+  "name": "Enlighten Capital",
+  "description": "A startup dealflow platform for Enlighten Capital investors to browse deals and log soft commits.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

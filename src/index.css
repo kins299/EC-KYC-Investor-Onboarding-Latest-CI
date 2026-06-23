@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg: #f8fafc; /* slate-50 */
+  --ink: #0f172a; /* slate-900 */
+  --accent: #4f46e5; /* indigo-600 */
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Technical scannability helpers */
+.data-label {
+  @apply text-[10px] font-bold uppercase tracking-wider text-slate-500;
+}
+
+.mono-value {
+  @apply font-mono tracking-tighter;
+}
+
+/* Professional Polish Classes */
+.card-polish {
+  @apply bg-white border border-slate-200 rounded-xl shadow-sm transition-all hover:shadow-md;
+}
+
+.button-primary {
+  @apply bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-sm hover:bg-indigo-700 transition-colors cursor-pointer;
+}
+
+.button-secondary {
+  @apply bg-white text-slate-700 border border-slate-200 px-4 py-2 rounded-lg text-sm font-bold shadow-sm hover:bg-slate-50 transition-colors cursor-pointer;
+}
+
+.button-amber {
+  @apply px-3 py-1.5 border border-amber-300 bg-amber-50 text-amber-700 text-xs font-bold rounded-lg hover:bg-amber-100 transition-colors cursor-pointer;
+}
+
+.input-field {
+  @apply w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none focus:border-transparent transition-all;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-200 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-slate-300;
+}

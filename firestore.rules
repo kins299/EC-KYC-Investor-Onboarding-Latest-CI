@@ -1,0 +1,142 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == "kins299@gmail.com" ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == "kins299@gmail.com" ||
+        (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'super_admin')
+      );
+    }
+
+    function isValidSoftCommit(data) {
+      return isSignedIn() &&
+             data.userId == request.auth.uid &&
+             data.dealId is string &&
+             data.amount is number &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() < 10000)) &&
+             (data.status == 'pending');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Connectivity Test
+    match /test/connection {
+      allow read: if isSignedIn();
+    }
+
+    // Admins
+    match /admins/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isAdmin();
+      allow write: if isSuperAdmin();
+    }
+
+    // Investors/Users
+    match /investors/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) && 
+        incoming().keys().hasAll(['uid', 'email']) &&
+        incoming().uid == userId;
+      allow update: if (isOwner(userId) || isAdmin()) && 
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'bio', 'photoURL', 'roles', 'adminNote',
+          'panName', 'aadhar', 'panCard', 'phone', 'companyName',
+          'investmentSectors', 'preferredStages', 'ticketSize', 'additionalInfo',
+          'onboarded', 'approvalStatus', 'updatedAt', 'aadharVerified', 'aadharVerifiedAt',
+          'requirePasswordChange', 'aadharKycRequested', 'aadharKycRequestedAt'
+        ]);
+    }
+
+    // Startups
+    match /startups/{startupId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && 
+        incoming().creatorId == request.auth.uid &&
+        incoming().name is string && incoming().name.size() > 0 && 
+        incoming().name.size() < 200;
+      allow update, delete: if isSignedIn() && (existing().creatorId == request.auth.uid || isAdmin());
+    }
+
+    // Deals
+    match /deals/{dealId} {
+      allow get: if isSignedIn() && (
+        resource.data.isApproved == true || 
+        resource.data.creatorId == request.auth.uid || 
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        isAdmin() || 
+        resource.data.isApproved == true ||
+        resource.data.creatorId == request.auth.uid
+      );
+      allow create: if isSignedIn() && (
+        (incoming().creatorId == request.auth.uid && 
+         get(/databases/$(database)/documents/startups/$(incoming().startupId)).data.creatorId == request.auth.uid &&
+         (!('isApproved' in incoming()) || incoming().isApproved == false)) || 
+        isAdmin()
+      );
+      allow update: if isSignedIn() && (
+        (existing().creatorId == request.auth.uid && 
+         get(/databases/$(database)/documents/startups/$(existing().startupId)).data.creatorId == request.auth.uid &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'targetAmount', 'minTicket', 'deadline', 'totalSoftCommitted']) &&
+         existing().isApproved == incoming().isApproved) || 
+        isAdmin()
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Soft Commits
+    match /softCommits/{commitId} {
+      allow get: if isSignedIn() && (
+        isOwner(existing().userId) || 
+        existing().startupCreatorId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        isOwner(resource.data.userId) ||
+        resource.data.startupCreatorId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isSignedIn() && 
+        isValidSoftCommit(incoming()) &&
+        get(/databases/$(database)/documents/deals/$(incoming().dealId)).data.status == 'open';
+      allow update, delete: if isOwner(existing().userId) || isAdmin();
+    }
+
+    // Data Requests
+    match /dataRequests/{requestId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "investors": {
+      "title": "Investor Profile",
+      "description": "User profile for investors and founders",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "photoURL": { "type": "string" },
+        "bio": { "type": "string" },
+        "roles": { "type": "array", "items": { "type": "string", "enum": ["investor", "founder"] } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "startups": {
+      "title": "Startup",
+      "description": "Information about a startup listed on the platform",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "name": { "type": "string" },
+        "logoUrl": { "type": "string", "description": "Base64 encoded logo image" },
+        "summary": { "type": "string" },
+        "pitch": { "type": "string" },
+        "deckUrl": { "type": "string" },
+        "website": { "type": "string" },
+        "industry": { "type": "string" },
+        "marketSize": { "type": "string" },
+        "businessModel": { "type": "string" },
+        "aiSummary": { "type": "string" },
+        "socialLinks": { 
+          "type": "object",
+          "properties": {
+            "linkedin": { "type": "string" },
+            "twitter": { "type": "string" },
+            "github": { "type": "string" }
+          }
+        },
+        "founders": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "role": { "type": "string" },
+              "bio": { "type": "string" },
+              "linkedin": { "type": "string" },
+              "photoUrl": { "type": "string" }
+            }
+          }
+        },
+        "docs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "url": { "type": "string" },
+              "type": { "type": "string" },
+              "isDirect": { "type": "boolean" }
+            }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "creatorId", "summary"]
+    },
+    "deals": {
+      "title": "Funding Deal",
+      "description": "An active funding round for a startup",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "startupId": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "closed"] },
+        "targetAmount": { "type": "number" },
+        "minTicket": { "type": "number" },
+        "totalSoftCommitted": { "type": "number" },
+        "isApproved": { "type": "boolean", "description": "Whether the deal has been approved by an admin" },
+        "approvedBy": { "type": "string", "description": "UID of the admin who approved the deal" },
+        "deadline": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["startupId", "status", "targetAmount"]
+    },
+    "softCommits": {
+      "title": "Soft Commit",
+      "description": "An investor's non-binding commitment to a deal",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "dealId": { "type": "string" },
+        "amount": { "type": "number" },
+        "notes": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dealId", "amount"]
+    }
+  },
+  "firestore": {
+    "/investors/{userId}": {
+      "schema": "investors",
+      "description": "User profiles"
+    },
+    "/startups/{startupId}": {
+      "schema": "startups",
+      "description": "Startup listings"
+    },
+    "/deals/{dealId}": {
+      "schema": "deals",
+      "description": "Active funding deals"
+    },
+    "/softCommits/{commitId}": {
+      "schema": "softCommits",
+      "description": "Soft investment commitments"
+    }
+  }
+}
